@@ -4,7 +4,11 @@ Current state of Rooterium and the next steps. **Every PR updates this
 file** (at least "Last updated" and whatever the PR changes). Details live in
 the linked docs; open work lives in GitHub issues.
 
-_Last updated: 2026-11-30 (PR "Add Cyrillic subsets of the fonts")_
+**For the editor:** [`EDITOR_GUIDE.md`](EDITOR_GUIDE.md), how to add
+articles, categories, places, images, hall images, videos and audio, and
+how share previews work.
+
+_Last updated: 2026-11-30 (PR "Add the editor guide")_
 
 ## Live
 
@@ -185,6 +189,10 @@ layout and typography stay as they are until that brief):
   and Manrope, self-hosted from Fontsource 5.3.0 like the others, for the
   Russian translation later (#21). Loaded only by pages with Cyrillic
   letters; multilingual mode stays off (`WAGTAIL_I18N_ENABLED = False`).
+- **Editor guide** [`EDITOR_GUIDE.md`](EDITOR_GUIDE.md): plain-English
+  steps with the admin menu paths (checked against the admin as an Editors
+  group user, Wagtail 7.4 labels: "Title tag", "Meta description", "Sort").
+  Update it when the editor's coming design brief changes the admin.
 
 ## Infrastructure
 
