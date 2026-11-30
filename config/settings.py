@@ -187,10 +187,11 @@ WAGTAILADMIN_BASE_URL = (
 )
 # Images with required alt text, credit and licence (ADR 0014).
 WAGTAILIMAGES_IMAGE_MODEL = "images.CustomImage"
-# Documents: PDFs and the temple videos (MP4, ADR 0019). Served directly
-# from MEDIA_ROOT (Caddy in production, core.dev_media locally) so videos
-# get range requests; every document is public by its URL.
-WAGTAILDOCS_EXTENSIONS = ["pdf", "mp4"]
+# Documents: PDFs, the temple videos (MP4, ADR 0019) and audio for the
+# article audio block (MP3, M4A, ADR 0020). Served directly from MEDIA_ROOT
+# (Caddy in production, core.dev_media locally) so audio and video get
+# range requests; every document is public by its URL.
+WAGTAILDOCS_EXTENSIONS = ["pdf", "mp4", "mp3", "m4a"]
 WAGTAILDOCS_SERVE_METHOD = "direct"
 # Search in PostgreSQL, no external search service.
 WAGTAILSEARCH_BACKENDS = {"default": {"BACKEND": "wagtail.search.backends.database"}}

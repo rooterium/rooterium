@@ -4,7 +4,7 @@ Current state of Rooterium and the next steps. **Every PR updates this
 file** (at least "Last updated" and whatever the PR changes). Details live in
 the linked docs; open work lives in GitHub issues.
 
-_Last updated: 2026-11-30 (PR "Make the share image from the portal and set the hall focal points")_
+_Last updated: 2026-11-30 (PR "Add an audio block to articles")_
 
 ## Live
 
@@ -171,6 +171,16 @@ Notes from T1:
 - ADR 0019 reads the old rule "Armenian symbols are never AI-generated" as
   "no AI image is the depiction a visitor learns a symbol from": AI
   khachkars appear as scenery in hall headers, never in articles.
+
+## Small jobs after the temple redesign (2026-11-30)
+
+Independent of the editor's coming design update (navigation, article
+layout and typography stay as they are until that brief):
+
+- Default share image made from the temple portal (`og-default.jpg`).
+- Focal points for all six hall images; checked at 390 px live.
+- **Audio block** for articles (ADR 0020): MP3/M4A documents, native
+  player, credit and transcript, no autoplay, no third-party embeds.
 
 ## Infrastructure
 

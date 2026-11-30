@@ -1549,6 +1549,44 @@ figcaption .credit a {
   color: var(--text-muted);
 }
 
+/* Audio block (ADR 0020): the browser's own player in a quiet frame. */
+.prose .audio {
+  margin: 2.5rem 0;
+  padding: 1.25rem 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.audio-title {
+  margin: 0 0 0.75rem;
+  font-weight: 600;
+}
+
+.audio audio {
+  display: block;
+  width: 100%;
+  min-height: var(--touch);
+  color-scheme: dark;
+}
+
+.prose .audio figcaption {
+  margin-top: 0.75rem;
+}
+
+.audio-transcript {
+  margin-top: 0.75rem;
+}
+
+.audio-transcript summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  font-weight: 600;
+  color: var(--accent-2);
+  cursor: pointer;
+}
+
 /* --- Messages ----------------------------------------------------------- */
 
 .messages {

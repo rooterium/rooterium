@@ -6,6 +6,7 @@ from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 from wagtail import blocks
 from wagtail.blocks.struct_block import StructBlockValidationError
+from wagtail.documents.blocks import DocumentChooserBlock
 from wagtail.images.blocks import ImageChooserBlock
 
 YOUTUBE_ID = re.compile(
@@ -90,6 +91,72 @@ class YouTubeBlock(blocks.StructBlock):
         return value
 
 
+# Audio formats the block accepts, with the MIME type for <source type>.
+AUDIO_TYPES = {"mp3": "audio/mpeg", "m4a": "audio/mp4"}
+
+
+class AudioValue(blocks.StructValue):
+    def mime_type(self) -> str:
+        document = self.get("audio")
+        if not document:
+            return ""
+        return AUDIO_TYPES.get(document.file_extension.lower(), "")
+
+
+class AudioBlock(blocks.StructBlock):
+    """Self-hosted audio (narrated stories, music), ADR 0020: a Wagtail
+    document played with the browser's own audio player. Never plays by
+    itself; nothing is loaded from third parties."""
+
+    audio = DocumentChooserBlock(
+        label=_("Audio file"),
+        help_text=_("An MP3 or M4A file, uploaded under Documents."),
+    )
+    title = blocks.CharBlock(label=_("Title"), help_text=_("Shown above the player."))
+    caption = blocks.CharBlock(
+        required=False,
+        label=_("Caption"),
+        help_text=_(
+            "Optional: what the listener hears, where and when it was recorded."
+        ),
+    )
+    credit = blocks.CharBlock(
+        label=_("Credit"),
+        help_text=_(
+            "Who speaks, sings or plays, and the rights, e.g. "
+            '"Narrated by …, with permission".'
+        ),
+    )
+    transcript = blocks.TextBlock(
+        required=False,
+        label=_("Transcript"),
+        help_text=_(
+            "The spoken words or a description of the music, for people "
+            "who cannot listen. Strongly recommended for narrated stories."
+        ),
+    )
+
+    class Meta:
+        icon = "media"
+        label = _("Audio")
+        template = "stories/blocks/audio.html"
+        value_class = AudioValue
+
+    def clean(self, value):
+        value = super().clean(value)
+        document = value.get("audio")
+        if document and document.file_extension.lower() not in AUDIO_TYPES:
+            raise StructBlockValidationError(
+                block_errors={
+                    "audio": ValidationError(
+                        _("Choose an MP3 or M4A file (this is a %(ext)s file).")
+                        % {"ext": document.file_extension.upper() or "?"}
+                    )
+                }
+            )
+        return value
+
+
 class BookExcerptBlock(blocks.StructBlock):
     text = blocks.TextBlock(
         label=_("Excerpt"), help_text=_("A short quote only, not whole pages.")
@@ -113,4 +180,5 @@ class StoryBodyBlock(blocks.StreamBlock):
     quote = QuoteBlock()
     image = StoryImageBlock()
     youtube = YouTubeBlock()
+    audio = AudioBlock()
     book_excerpt = BookExcerptBlock()
