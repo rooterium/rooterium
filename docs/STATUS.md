@@ -4,7 +4,7 @@ Current state of Rooterium and the next steps. **Every PR updates this
 file** (at least "Last updated" and whatever the PR changes). Details live in
 the linked docs; open work lives in GitHub issues.
 
-_Last updated: 2026-11-30 (PR "Add an audio block to articles")_
+_Last updated: 2026-11-30 (PR "Add Cyrillic subsets of the fonts")_
 
 ## Live
 
@@ -181,6 +181,10 @@ layout and typography stay as they are until that brief):
 - Focal points for all six hall images; checked at 390 px live.
 - **Audio block** for articles (ADR 0020): MP3/M4A documents, native
   player, credit and transcript, no autoplay, no third-party embeds.
+- **Cyrillic subsets** (cyrillic, cyrillic-ext) of Cormorant Garamond 600
+  and Manrope, self-hosted from Fontsource 5.3.0 like the others, for the
+  Russian translation later (#21). Loaded only by pages with Cyrillic
+  letters; multilingual mode stays off (`WAGTAIL_I18N_ENABLED = False`).
 
 ## Infrastructure
 

@@ -81,3 +81,28 @@ class ContrastTests(SimpleTestCase):
     def test_accent_is_not_enough_for_text(self):
         # Documents why --accent must never be used as a text colour.
         self.assertLess(contrast(self.t["accent"], self.t["bg"]), self.TEXT)
+
+
+class FontFileTests(SimpleTestCase):
+    """Every self-hosted font in site.css exists (ADR 0013), Cyrillic included."""
+
+    def test_font_urls_exist(self):
+        css = CSS.read_text()
+        urls = re.findall(r'url\("\.\./fonts/([^"]+)"\)', css)
+        self.assertGreaterEqual(len(urls), 10)
+        fonts = CSS.parent.parent / "fonts"
+        for name in urls:
+            with self.subTest(font=name):
+                self.assertTrue((fonts / name).is_file())
+
+    def test_cyrillic_subsets_for_both_fonts(self):
+        css = CSS.read_text()
+        for name in (
+            "cormorant-garamond-cyrillic-600-normal.woff2",
+            "cormorant-garamond-cyrillic-ext-600-normal.woff2",
+            "manrope-cyrillic-wght-normal.woff2",
+            "manrope-cyrillic-ext-wght-normal.woff2",
+        ):
+            with self.subTest(font=name):
+                self.assertIn(f"../fonts/{name}", css)
+        self.assertIn("U+0400-045F", css)
