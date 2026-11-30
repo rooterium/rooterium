@@ -407,3 +407,73 @@ class ShareImageTests(TestCase):
         self.assertIn(
             'content="http://testserver/static/core/img/og-default.jpg"', section
         )
+
+
+class AudioBlockTests(TestCase):
+    """Self-hosted audio in articles (ADR 0020)."""
+
+    def setUp(self):
+        from wagtail.documents import get_document_model
+
+        Document = get_document_model()
+        self.mp3 = Document.objects.create(title="Song", file="documents/song.mp3")
+        self.pdf = Document.objects.create(title="Paper", file="documents/paper.pdf")
+        home = HomePage.objects.get()
+        self.music = ThemeIndexPage(title="Music", theme=Theme.MUSIC)
+        home.add_child(instance=self.music)
+
+    def value(self, document, **extra):
+        from stories.blocks import AudioBlock
+
+        data = {
+            "audio": document.pk,
+            "title": "A duduk melody",
+            "caption": "",
+            "credit": "Played by [Name], with permission",
+            "transcript": "",
+        } | extra
+        return AudioBlock().to_python(data)
+
+    def test_mp3_and_m4a_documents_are_allowed(self):
+        from django.conf import settings
+
+        self.assertIn("mp3", settings.WAGTAILDOCS_EXTENSIONS)
+        self.assertIn("m4a", settings.WAGTAILDOCS_EXTENSIONS)
+
+    def test_rejects_documents_that_are_not_audio(self):
+        from stories.blocks import AudioBlock
+
+        AudioBlock().clean(self.value(self.mp3))
+        with self.assertRaises(StructBlockValidationError):
+            AudioBlock().clean(self.value(self.pdf))
+
+    def test_article_renders_the_native_player_without_autoplay(self):
+        story = make_story(
+            self.music,
+            body=[
+                (
+                    "audio",
+                    {
+                        "audio": self.mp3,
+                        "title": "A duduk melody",
+                        "caption": "Recorded at Garni",
+                        "credit": "Played by [Name], with permission",
+                        "transcript": "Line one <b>\nLine two",
+                    },
+                )
+            ],
+        )
+        story.save_revision().publish()
+        response = self.client.get(story.url)
+        self.assertContains(
+            response,
+            '<audio controls preload="metadata" aria-label="A duduk melody">',
+        )
+        self.assertContains(
+            response, f'<source src="{self.mp3.url}" type="audio/mpeg">'
+        )
+        self.assertNotContains(response, "autoplay")
+        self.assertContains(response, "Played by [Name], with permission")
+        self.assertContains(response, "<summary>Transcript</summary>", html=True)
+        # The transcript is escaped, never rendered as HTML.
+        self.assertContains(response, "Line one &lt;b&gt;<br>Line two")

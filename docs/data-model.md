@@ -122,7 +122,7 @@ package (`core.sections.SYMBOLS_CATEGORIES`).
 | `date` | date | required, default today; shown and used for ordering |
 | `teaser` | text, ≤ 300 | required; cards and meta description fallback |
 | `hero_image` | `CustomImage` | required, `PROTECT` |
-| `body` | StreamField | blocks (`stories/blocks.py`): paragraph (bold, italic, link, lists), heading (h2/h3), quote (text, source, link), image (image, caption), youtube (URL validated to a video ID, title), book_excerpt (text, book title, author, page, link) |
+| `body` | StreamField | blocks (`stories/blocks.py`): paragraph (bold, italic, link, lists), heading (h2/h3), quote (text, source, link), image (image, caption), youtube (URL validated to a video ID, title), book_excerpt (text, book title, author, page, link), audio (MP3/M4A document, title, caption, credit, transcript; ADR 0020) |
 | `related_places` | many-to-many `Place` | optional |
 
 Parent: `ThemeIndexPage` or `CategoryPage`; no children. Section = the
@@ -244,7 +244,7 @@ tree permissions; no extra migration.
 
 ## Documents (Wagtail's own model)
 
-PDFs and MP4 videos (`WAGTAILDOCS_EXTENSIONS`), served directly from
+PDFs, MP4 videos and MP3/M4A audio (`WAGTAILDOCS_EXTENSIONS`), served directly from
 `MEDIA_ROOT/documents/` (`WAGTAILDOCS_SERVE_METHOD = "direct"`, ADR 0019):
 Caddy in production, `core.dev_media` locally, both with range requests.
 Every document is public by its URL. The temple images and videos live in

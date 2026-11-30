@@ -1,0 +1,19 @@
+{% load i18n %}
+{# Self-hosted audio (ADR 0020): the browser's own player, keyboard accessible; never autoplay, only the metadata loads before "play". #}
+<figure class="audio">
+  <p class="audio-title">{{ value.title }}</p>
+  <audio controls preload="metadata" aria-label="{{ value.title }}">
+    <source src="{{ value.audio.url }}"{% if value.mime_type %} type="{{ value.mime_type }}"{% endif %}>
+    <a href="{{ value.audio.url }}">{% translate "Download the audio" %}</a>
+  </audio>
+  <figcaption>
+    {% if value.caption %}<span class="caption">{{ value.caption }}</span>{% endif %}
+    <span class="credit">{{ value.credit }}</span>
+  </figcaption>
+  {% if value.transcript %}
+    <details class="audio-transcript">
+      <summary>{% translate "Transcript" %}</summary>
+      {{ value.transcript|linebreaks }}
+    </details>
+  {% endif %}
+</figure>
