@@ -86,6 +86,10 @@ FOCUS = {
     "chapel": (0.65, 0.5),  # the lectern and the woman in taraz
     "hall-symbols": (0.62, 0.5),  # the khachkar
     "hall-music": (0.6, 0.6),  # the old man and the instruments
+    "hall-history": (0.48, 0.45),  # Ararat and the ruined tower
+    "hall-artifacts": (0.45, 0.55),  # the reliquary hand, dragon stone, book
+    "hall-people": (0.52, 0.45),  # the hooded figure with the candle
+    "hall-religion": (0.47, 0.5),  # the sun disk, the figures, the fire
 }
 
 # key: (file, title)

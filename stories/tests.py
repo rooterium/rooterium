@@ -388,3 +388,22 @@ class HallPageTests(TestCase):
         self.assertIn('<span aria-current="page">The eternity sign</span>', crumb)
         self.assertContains(response, '<img class="faded"')
         self.assertContains(response, "← Back to Symbols")
+
+
+class ShareImageTests(TestCase):
+    """Default share image vs. a page's own image."""
+
+    def test_article_uses_its_hero_image_other_pages_the_default(self):
+        home = HomePage.objects.get()
+        music = ThemeIndexPage(title="Music", theme=Theme.MUSIC)
+        home.add_child(instance=music)
+        story = make_story(music)
+        story.save_revision().publish()
+        article = self.client.get(story.url).content.decode()
+        og = article.split('property="og:image" content="')[1].split('"')[0]
+        self.assertIn("/media/images/", og)
+        self.assertNotIn("og-default.jpg", og)
+        section = self.client.get(music.url).content.decode()
+        self.assertIn(
+            'content="http://testserver/static/core/img/og-default.jpg"', section
+        )

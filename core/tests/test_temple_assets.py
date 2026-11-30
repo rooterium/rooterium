@@ -135,7 +135,7 @@ class FocusTests(TestCase):
             call_command("load_temple_assets", str(folder), stdout=io.StringIO())
         portal = get_image_model().objects.get(title="Temple: portal")
         self.assertEqual(focus_classes(portal), "focus-x-6 focus-y-6")
-        artifacts = get_image_model().objects.get(title="Temple: Artifacts hall")
-        self.assertIsNone(artifacts.focal_point_x)
-        self.assertEqual(focus_classes(artifacts), "focus-x-5 focus-y-5")
+        for image in get_image_model().objects.filter(title__startswith="Temple:"):
+            with self.subTest(image=image.title):
+                self.assertIsNotNone(image.focal_point_x)
         self.assertEqual(focus_classes(None), "focus-x-5 focus-y-5")

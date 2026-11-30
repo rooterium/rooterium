@@ -4,7 +4,7 @@ Current state of Rooterium and the next steps. **Every PR updates this
 file** (at least "Last updated" and whatever the PR changes). Details live in
 the linked docs; open work lives in GitHub issues.
 
-_Last updated: 2026-11-26 (PR "Record the temple deploy and fix the hall crops on phones")_
+_Last updated: 2026-11-30 (PR "Make the share image from the portal and set the hall focal points")_
 
 ## Live
 
@@ -90,10 +90,14 @@ of the empty Traditions page "with a backup first"):
 Findings and open points from T6:
 
 - On phones the Symbols hall cropped the khachkar in half (centre crop);
-  focal points for the Symbols and Music halls fix it (this PR). The
-  History, Artifacts, Key people and Religion halls are still centred:
-  the editor can set focal points in the admin (Images → the image →
-  focal point) after looking at them on a phone.
+  focal points for the Symbols and Music halls fixed it (#72). The History,
+  Artifacts, Key people and Religion halls got theirs on 2026-11-30 (PR
+  "Make the share image from the portal…"; `load_temple_assets` run again
+  on the server). The editor can move any of them in the admin.
+- The Key people hall image (mood board 2, image 10) shows the face of the
+  woman holding the pomegranate, although the design package says faces
+  stay hidden; the phone crop is centred on the hooded figure with the
+  candle. For the editor to decide (#60).
 - The editor reviews the result on the test server: assumptions A1–A15
   (#57), rights for the AI images and videos (#58, before the
   announcement), tagline and chapel heading (#59, the portal shows a

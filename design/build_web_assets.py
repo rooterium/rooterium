@@ -9,13 +9,16 @@ Writes to core/static/core/img/:
 - favicon.ico (16, 32, 48 px), favicon-32.png, apple-touch-icon.png
   (180 px), icon-512.png: interim mark (gold "R" in Cormorant Garamond with
   a thin gold ring) until a real logo exists.
-- og-default.jpg (1200 × 630): default Open Graph image, the region map
-  mood image (atmosphere only) darkened, with the site name and tagline.
+- og-default.jpg (1200 × 630): default Open Graph image (pages with their
+  own image keep theirs): the temple portal (img01 of the design package,
+  ADR 0019) darkened towards the edges, with the site name in spaced
+  capitals and the tagline, centred like the portal screen. Needs the
+  original: `uv run python design/temple/build_temple_assets.py fetch`.
 """
 
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 DESIGN = ROOT / "design"
@@ -27,7 +30,10 @@ BG = "#0b0a09"
 TEXT = "#eee3d1"
 TEXT_SECONDARY = "#c9bfae"
 ACCENT_2 = "#d98a3f"
-GOLD = "#c8a15d"
+GOLD = "#c8a15d"  # interim favicon mark only (until a logo exists, A10)
+ORNAMENT = "#b3a68e"  # muted parchment, replaces gold on the temple screens
+
+PORTAL = DESIGN / "temple/originals/img01.png"
 
 HEADING_FONT = FONTS / "cormorant-garamond-latin-600-normal.woff2"
 BODY_FONT = FONTS / "manrope-latin-wght-normal.woff2"
@@ -54,10 +60,25 @@ def mark(size: int) -> Image.Image:
     return image.resize((size, size), Image.Resampling.LANCZOS)
 
 
+def spaced_text(draw, centre_x, y, text, font, fill, spacing):
+    """Draw `text` centred on `centre_x` with extra space between letters."""
+    widths = [font.getlength(ch) for ch in text]
+    total = sum(widths) + spacing * (len(text) - 1)
+    x = centre_x - total / 2
+    for ch, w in zip(text, widths, strict=True):
+        draw.text((x, y), ch, font=font, fill=fill)
+        x += w + spacing
+
+
 def og_image() -> Image.Image:
     width, height = 1200, 630
-    source = Image.open(DESIGN / "rooterium_v2_region_map.png").convert("RGB")
-    # Crop the centre to the target aspect ratio, then scale down.
+    if not PORTAL.is_file():
+        raise SystemExit(
+            f"Missing {PORTAL.relative_to(ROOT)}: run "
+            "`uv run python design/temple/build_temple_assets.py fetch` first."
+        )
+    source = Image.open(PORTAL).convert("RGB")
+    # Crop to 1200:630 around the centre (the portal image is 16:9).
     target_ratio = width / height
     sw, sh = source.size
     crop_w = min(sw, int(sh * target_ratio))
@@ -67,32 +88,49 @@ def og_image() -> Image.Image:
         (width, height), Image.Resampling.LANCZOS
     )
 
-    # Darken: a gradient from almost opaque on the left (text side) to 45 %.
-    overlay = Image.new("RGBA", (width, height))
-    draw = ImageDraw.Draw(overlay)
-    for x in range(width):
-        alpha = int(255 * (0.92 - 0.47 * x / width))
-        draw.line([(x, 0), (x, height)], fill=(11, 10, 9, alpha))
-    image = Image.alpha_composite(image.convert("RGBA"), overlay).convert("RGB")
+    # Darken: 35 % everywhere, more towards the edges (like the vignette on
+    # the portal screen), so the light text stays readable on the mist.
+    vignette = Image.new("L", (width, height), 0)
+    ImageDraw.Draw(vignette).ellipse(
+        (-width * 0.15, -height * 0.25, width * 1.15, height * 1.25), fill=255
+    )
+    vignette = vignette.filter(ImageFilter.GaussianBlur(120))
+    alpha = vignette.point(lambda v: int(255 * (0.85 - 0.5 * v / 255)))
+    shade = Image.new("RGBA", (width, height), (11, 10, 9, 0))
+    shade.putalpha(alpha)
+    image = Image.alpha_composite(image.convert("RGBA"), shade)
+
+    title_font = ImageFont.truetype(HEADING_FONT, 104)
+    line_font = body_font(34, 500)
+    centre = width / 2
+
+    # Soft shadow behind the text, as on the portal screen.
+    mask = Image.new("L", (width, height), 0)
+    mask_draw = ImageDraw.Draw(mask)
+    spaced_text(mask_draw, centre, 210, "ROOTERIUM", title_font, 255, 30)
+    mask_draw.text(
+        (centre, 390),
+        "Find your way back to your roots.",
+        font=line_font,
+        fill=255,
+        anchor="ma",
+    )
+    shadow = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    shadow.putalpha(
+        mask.filter(ImageFilter.GaussianBlur(14)).point(lambda v: int(v * 0.8))
+    )
+    image = Image.alpha_composite(image, shadow).convert("RGB")
 
     draw = ImageDraw.Draw(image)
-    x = 80
+    spaced_text(draw, centre, 210, "ROOTERIUM", title_font, TEXT, 30)
+    draw.line([(centre - 60, 352), (centre + 60, 352)], fill=ORNAMENT, width=2)
     draw.text(
-        (x, 200),
-        "ARMENIAN HISTORY, TRADITIONS, MYTHS, SYMBOLS AND MUSIC",
-        font=body_font(22, 600),
-        fill=ACCENT_2,
-    )
-    draw.text(
-        (x, 250), "Rooterium", font=ImageFont.truetype(HEADING_FONT, 120), fill=TEXT
-    )
-    draw.text(
-        (x, 400),
+        (centre, 390),
         "Find your way back to your roots.",
-        font=body_font(38, 500),
-        fill=TEXT_SECONDARY,
+        font=line_font,
+        fill=TEXT,
+        anchor="ma",
     )
-    draw.line([(x, 470), (x + 120, 470)], fill=GOLD, width=2)
     return image
 
 
