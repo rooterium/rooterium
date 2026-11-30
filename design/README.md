@@ -77,12 +77,14 @@ the Fontsource npm packages 5.3.0, each under the SIL Open Font License 1.1
 
 | Font | Use | Subsets |
 |---|---|---|
-| Cormorant Garamond 600 | Headings ≥ 28 px | latin, latin-ext |
-| Manrope (variable, 200–800) | Body and UI | latin, latin-ext |
+| Cormorant Garamond 600 | Headings ≥ 28 px | latin, latin-ext, cyrillic, cyrillic-ext |
+| Manrope (variable, 200–800) | Body and UI | latin, latin-ext, cyrillic, cyrillic-ext |
 | Noto Serif Armenian (variable) | Armenian in headings | armenian |
 | Noto Sans Armenian (variable) | Armenian in body text | armenian |
 
-Cyrillic subsets are added together with the Russian translation.
+Cyrillic subsets were added on 2026-11-30, ahead of the Russian translation
+(#21; multilingual mode stays off). Like every subset they are only
+downloaded by pages that contain such letters (`unicode-range`).
 
 ## Rules
 
