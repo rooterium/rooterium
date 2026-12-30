@@ -8,9 +8,9 @@
 # rows of every table with the live database. Uploaded images and documents
 # are not in the dump (the UpCloud backup of the disk holds them) and are not
 # compared.
-# The container and the temporary files are removed in every case, also after
-# an error, Ctrl-C or a lost connection; leftovers of an earlier run that was
-# killed are removed at the start.
+# The container, its volume and the temporary files are removed in every case,
+# also after an error, Ctrl-C or a lost connection; leftovers of an earlier run
+# that was killed are removed at the start.
 # The last line reads "Restore matches the live database: yes" (exit 0) or
 # "... no" (exit 1). Run right after scripts/backup-db.sh to compare without
 # the changes made since the dump. APP_DIR overrides the checkout directory.
@@ -38,7 +38,8 @@ image=$(sed -n '/^  db:/,/^  [a-z]/s/^ *image: *//p' compose.prod.yaml | head -n
 exec 9< backups
 flock -n 9 || { echo "Another restore test is running" >&2; exit 1; }
 leftovers() {
-    docker ps -aq --filter label=rooterium-restore-test | xargs -r docker rm -f > /dev/null
+    docker ps -aq --filter label=rooterium-restore-test | xargs -r docker rm -f -v > /dev/null
+    docker volume ls -q --filter label=rooterium-restore-test | xargs -r docker volume rm > /dev/null
     rm -rf /tmp/rooterium-restore-test.*/
 }
 leftovers
@@ -56,7 +57,10 @@ COUNT_SQL="SELECT table_name || ' ' || (xpath('/row/c/text()',
   AND table_name NOT IN (${skip%,}) ORDER BY 1"
 
 echo "Database: restoring $dump ($(du -k "$dump" | cut -f1) KB) into a throwaway $image container"
+# The data directory is a labelled volume of its own, so that it is removed too.
+docker volume create --label rooterium-restore-test "$name" > /dev/null
 docker run -d --name "$name" --label rooterium-restore-test --network none \
+    --mount "type=volume,source=$name,target=/var/lib/postgresql" \
     --memory 256m --memory-swap 256m -e POSTGRES_PASSWORD=restore-test \
     "$image" > /dev/null
 # The image starts a temporary server to initialise, then the real one.

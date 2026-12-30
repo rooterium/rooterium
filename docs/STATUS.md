@@ -8,7 +8,7 @@ the linked docs; open work lives in GitHub issues.
 articles, categories, places, images, hall images, videos and audio, and
 how share previews work.
 
-_Last updated: 2026-12-30 (PR "Add a restore test of the database dump")_
+_Last updated: 2026-12-30 (PR "Remove the volume of the throwaway database after a restore test")_
 
 ## Live
 
