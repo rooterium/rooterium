@@ -106,7 +106,8 @@ English everywhere (ADR 0012):
      `gh pr checks <N> --watch`, then check again). Anything else means the
      merge did not happen – report it, do not deploy.
   3. Deploy (see below) and report the result.
-  - **Exceptions – the maintainer merges these PRs.** Open the PR, say in the
+  - **Exceptions – the maintainer merges these PRs** (small dependency
+    updates excepted, see below). Open the PR, say in the
     PR description and in the chat why it is an exception, and stop:
     - the PR contains a **database migration** (any file in a `migrations/`
       directory), or
@@ -122,6 +123,31 @@ English everywhere (ADR 0012):
     the repo. Remove this paragraph when the maintainer declares the site
     productive (final domain, real content).
   - If the PR is already merged, say so and skip the merge command.
+- **Small dependency updates – merged without asking** (maintainer's
+  decision, 2026-12-30). A Dependabot PR is a *small update* when all of
+  these hold:
+  - opened by Dependabot and changed by no one else (every commit by
+    `dependabot[bot]`);
+  - only patch or minor versions within the same major version; Django only
+    within 5.2, no new Python minor version, no new PostgreSQL major version;
+  - only the files that belong to the update: `pyproject.toml` and
+    `uv.lock`, the `FROM` lines of the Dockerfiles, the `image:` lines of the
+    compose files, the version of an action (`uses:`) in the workflows;
+  - no migration, no new entry in `.trivyignore.yaml`, no other change to
+    scripts or workflows, no secrets;
+  - all checks green, not older than 24 hours, on the current `main`.
+
+  A small update is merged (squash) without asking – by the maintainer's
+  automatic update job or by Claude – and installed the normal way
+  (`scripts/deploy.sh`), only when the newest backup is less than 24 hours old and no
+  deploy or restore test is running. Afterwards the version (`/version`
+  shows the merge commit), the content of the site and the log (no new
+  errors) are checked. If a check fails, the previous version is started
+  again (`scripts/deploy.sh --rollback`: the images that ran before the
+  deploy), the same version is not tried again and no further update
+  is installed until the cause is solved. Dependabot PRs do not update
+  `docs/STATUS.md`. Everything else – a new major version, red checks, any
+  other change – waits for the maintainer as before.
 - **Deploying** (after Claude's own merge, if the PR changes the app):
   1. Wait until CI on `main` has pushed the image for the merge commit:
      `gh run list --branch main --limit 1`, then `gh run watch <run-id>`.
@@ -144,7 +170,7 @@ English everywhere (ADR 0012):
 - Keep docs in sync: model changes → `docs/data-model.md`, architecture or
   operations changes → `docs/architecture.md` / `docs/deployment.md`,
   fundamental decisions → new ADR in `docs/decisions/`.
-- **Every PR updates `docs/STATUS.md`**: at least "Last updated", plus what
+- **Every PR updates `docs/STATUS.md`** (Dependabot PRs excepted): at least "Last updated", plus what
   the PR changes (state, open issues, next steps). Work done directly on the
   server (content, `.env`, deploys) is recorded there too, in the next PR.
 - Open work is tracked as GitHub issues (labels `ops`, `content`, `bug`,

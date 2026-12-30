@@ -35,3 +35,8 @@ docker-compose.override.yml
 # Temple asset originals and generated web versions (see design/README.md)
 /design/temple/originals/
 /design/temple/web/
+
+# Deploy state on the server (scripts/deploy.sh)
+/.deploy-previous
+/.deploy-failed
+/.deploy-previous.refs

@@ -185,9 +185,66 @@ ssh deploy@80.47.231.164 'cd /srv/rooterium && scripts/deploy.sh'
 curl -s https://rooterium.pocketapp.ch/version   # {"commit": "<sha>", "short": "<sha7>"}
 ```
 
-The script pulls the repo and images, runs migrations, restarts the
-containers and removes old images. The commit is baked into the image by CI
-(`GIT_COMMIT` build arg → `APP_COMMIT`); locally built images report `dev`.
+The commit is baked into the image by CI (`GIT_COMMIT` build arg →
+`APP_COMMIT`); locally built images report `dev`.
+
+`scripts/deploy.sh` (after the model of the vrobot server):
+
+1. remembers the image of every running container (local tags
+   `rooterium-previous:<service>`, list in `.deploy-previous`),
+2. pulls the repo and the images, runs migrations and starts the containers
+   whose image changed,
+3. checks the site through Caddy on the server itself: `/version` must report
+   the commit of the new web image and the home page must answer (up to
+   60 s),
+4. on success removes old images; if a step after the pull fails (database
+   start, migration, container start, site check) it **rolls back**: it
+   starts the remembered images again (exactly the state that ran before),
+   checks the site again, writes the failed images to `.deploy-failed` and
+   exits with 1. A failed `git pull` or image pull changes nothing.
+
+A lock (`/tmp/rooterium-deploy.lock`) makes sure only one deploy runs at a
+time. `scripts/deploy.sh --rollback` goes back to the images that ran before
+the last deploy (all services, also Caddy), then checks the site.
+
+**Rollback test** (repeat after changes to `deploy.sh`): build a
+deliberately broken image from the running one and deploy it without
+pulling:
+
+```bash
+cd /srv/rooterium
+printf 'FROM ghcr.io/rooterium/rooterium:latest\nENV APP_COMMIT=rollback-test\nCMD ["sleep", "infinity"]\n' |
+  docker build -t ghcr.io/rooterium/rooterium:rollback-test -
+IMAGE_TAG=rollback-test DEPLOY_NO_PULL=1 scripts/deploy.sh   # ~1–2 min, exit 1
+curl -s https://rooterium.pocketapp.ch/version     # previous commit, site up
+cat .deploy-failed                 # the broken image
+docker rmi ghcr.io/rooterium/rooterium:rollback-test
+```
+
+The site is away for up to about 60 s during the test (failed check).
+
+### Small dependency updates
+
+Dependabot PRs that are *small updates* (CLAUDE.md, "Small dependency
+updates": patch or minor versions of the same major, only the files that
+belong to them, all checks green and not older than 24 hours) are merged
+without asking, by the maintainer's automatic update job or by Claude; a new
+version is proposed 3 days after its release (`cooldown` in
+`.github/dependabot.yml`; security updates at once). Before the merge the
+newest backup (`backups/db-*.dump`) must be less than 24 hours old and no deploy or
+restore test (lock on `backups/`) may be running. After the merge and the
+image from CI, `scripts/deploy.sh` installs it; afterwards:
+
+1. `/version` shows the merge commit;
+2. the content of the site is there (the text the uptime check looks for);
+3. the log of `web` since the deploy has no new error (`Traceback`,
+   `ERROR`, `CRITICAL`, an answer 5xx).
+
+If `scripts/deploy.sh` rolled back by itself, the update counts as failed;
+if check 2 or 3 fails, `scripts/deploy.sh --rollback` starts the previous
+images again. Either way the same version is not installed again and no
+further update is merged until the cause is solved: then fix forward or
+revert the update in a PR and deploy as usual.
 
 **One-off steps after a deploy** are listed in the PR and in
 `docs/STATUS.md`. For the temple redesign (models from milestone T2, run once at the T6
