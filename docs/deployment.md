@@ -242,6 +242,26 @@ Unattended-Upgrade::Automatic-Reboot-Time "04:30";
 - Uploaded files live in the Docker volume `<project>_media`; the UpCloud
   backup of the disk covers them.
 
+**Restore test** (changes nothing on the live site):
+
+```bash
+cd /srv/rooterium && scripts/test-restore.sh   # newest dump; or give a dump as argument
+```
+
+It restores the dump into a throwaway PostgreSQL container of the same
+image as the live database (no network, at most 256 MB of memory) and
+compares the rows of every table with the live database. Left out, because visits change them:
+`django_session`, the image renditions (`images_customrendition`,
+`wagtailimages_rendition`, made when a page first shows an image in a new
+size) and `wagtailadmin_editingsession` (only while an editor has a page
+open).
+Uploaded images and documents are not in the dump and not compared. The container and the temporary files are removed in every case,
+also after an error, Ctrl-C or a lost connection. The last line must read
+`Restore matches the live database: yes` (exit code 0); differences are
+printed above it. Changes made since the dump show up as differences.
+Tested on 2026-12-30: 58 tables, 970 rows, about 5 s; a truncated dump and a dump with one row
+less were both reported.
+
 Restore a dump into the running database:
 
 ```bash
