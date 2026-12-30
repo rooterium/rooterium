@@ -8,10 +8,16 @@ the linked docs; open work lives in GitHub issues.
 articles, categories, places, images, hall images, videos and audio, and
 how share previews work.
 
-_Last updated: 2026-12-30 (PR "Remove the volume of the throwaway database after a restore test")_
+_Last updated: 2026-12-30 (PR "Roll back failed deploys and merge small Dependabot updates without asking")_
 
 ## Live
 
+- **Deploys roll back by themselves** since 2026-12-30: `scripts/deploy.sh`
+  checks the site after the deploy and starts the previous images again if
+  it fails; `scripts/deploy.sh --rollback` goes back by request
+  (docs/deployment.md section 4). **Small dependency updates** from
+  Dependabot (new `.github/dependabot.yml`, 3-day cooldown) are merged
+  without asking and installed with it, then checked (CLAUDE.md).
 - **Test phase on https://rooterium.pocketapp.ch** (a subdomain of the
   maintainer's domain until the final domain is decided, #9). Public, no
   password; `ROBOTS_TAG=noindex, nofollow`.
