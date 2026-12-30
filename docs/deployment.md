@@ -221,7 +221,11 @@ cat .deploy-failed                 # the broken image
 docker rmi ghcr.io/rooterium/rooterium:rollback-test
 ```
 
-The site is away for up to about 60 s during the test (failed check).
+The site is away for up to about 90 s during the test (the failed check
+and the rollback). Done on 2026-12-30: site away 80 s, then the previous
+commit again; the normal deploy afterwards 9 s. `scripts/deploy.sh
+--rollback` was tested the same day after a normal deploy: back to the
+previous commit in 10 s, the site away about 3 s; forward again in 15 s.
 
 ### Small dependency updates
 
