@@ -8,7 +8,7 @@ the linked docs; open work lives in GitHub issues.
 articles, categories, places, images, hall images, videos and audio, and
 how share previews work.
 
-_Last updated: 2026-12-30 (PR "Roll back failed deploys and merge small Dependabot updates without asking")_
+_Last updated: 2026-12-30 (PR "Record the rollback tests of deploy.sh")_
 
 ## Live
 
@@ -18,6 +18,11 @@ _Last updated: 2026-12-30 (PR "Roll back failed deploys and merge small Dependab
   (docs/deployment.md section 4). **Small dependency updates** from
   Dependabot (new `.github/dependabot.yml`, 3-day cooldown) are merged
   without asking and installed with it, then checked (CLAUDE.md).
+  Tested on 2026-12-30: a deliberately broken image was rolled back by
+  itself (site away 80 s), `--rollback` went back to the previous commit.
+  Deployed: `main` of 2026-12-30 with the new `deploy.sh`.
+  The first small update, Caddy 2.10 to 2.11 (#80), was merged and installed
+  that way on 2026-12-30 (site away about 5 s).
 - **Test phase on https://rooterium.pocketapp.ch** (a subdomain of the
   maintainer's domain until the final domain is decided, #9). Public, no
   password; `ROBOTS_TAG=noindex, nofollow`.
