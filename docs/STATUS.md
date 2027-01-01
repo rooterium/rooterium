@@ -8,10 +8,13 @@ the linked docs; open work lives in GitHub issues.
 articles, categories, places, images, hall images, videos and audio, and
 how share previews work.
 
-_Last updated: 2027-01-01 (PR "Record the move of the server")_
+_Last updated: 2027-01-01 (PR "Look at the rights of Claude Code every night")_
 
 ## Live
 
+- **The server looks at itself** (since 2027-01-01): weekly at its packages and settings, every
+  night at the rights of `claude` (docs/deployment.md, "Keeping images and the host up to date").
+  Results stay with the maintainer.
 - **Code and machine are apart** since 2027-01-01 (ADR 0021,
   docs/deployment.md): a merge goes live by itself within a minute after CI; the
   files that run the site are in `server/` and come to the server only with
