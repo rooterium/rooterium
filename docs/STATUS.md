@@ -8,9 +8,16 @@ the linked docs; open work lives in GitHub issues.
 articles, categories, places, images, hall images, videos and audio, and
 how share previews work.
 
-_Last updated: 2026-12-30 (PR "Record the rollback tests of deploy.sh")_
+_Last updated: 2027-01-01 (PR "Keep the code of the site and the machine apart")_
 
 ## Live
+
+- **Code and machine are apart** since 2027-01-01 (ADR 0021,
+  docs/deployment.md): a merge goes live by itself within a minute after CI; the
+  files that run the site are in `server/` and come to the server only with
+  `pam deploy rooterium`, approved by the maintainer. There is no checkout on the
+  server any more. Older entries below that name
+  `scripts/…`, `/srv/rooterium` or `deploy@` describe the setup before.
 
 - **Deploys roll back by themselves** since 2026-12-30: `scripts/deploy.sh`
   checks the site after the deploy and starts the previous images again if
@@ -215,13 +222,13 @@ layout and typography stay as they are until that brief):
 | CI | GitHub Actions: lint + tests, `linux/amd64` image to `ghcr.io/rooterium/rooterium` (`latest`, `sha-<commit>`) on `main`; runs on `main` are queued, never cancelled |
 | GHCR package | `ghcr.io/rooterium/rooterium`, **public** (pulled without login) |
 | Server | UpCloud, 1 core, 2 GB RAM (+ 2 GB swap), 20 GB disk (can be enlarged, see UpCloud "Increasing storage size"), Ubuntu 26.04.1 LTS, time zone Europe/Vienna, IPv4 `80.47.231.164` (IPv6 not used); who pays: #10 |
-| Access | `ssh deploy@80.47.231.164` (SSH key only; root and password login off, `00-hardening.conf`); firewall `ufw`: SSH, 80, 443 |
-| App | `/srv/rooterium` (git checkout), `compose.prod.yaml`: `db` (PostgreSQL 18), `web` (GHCR image, Gunicorn), `caddy` (HTTPS) |
-| Secrets | `/srv/rooterium/.env` on the server only |
-| Backups | cron 02:00 `scripts/backup-db.sh` (dump in `/srv/rooterium/backups`, 14 days; first dump checked) + UpCloud backups daily at 02:15 (enabled by the maintainer, ADR 0008); restore test `scripts/test-restore.sh` (database only; passed 2026-12-30, docs/deployment.md section 6) |
-| Cron (`deploy`) | 02:00 database dump, 03:00 `prune_newsletter_signups`; output in `journalctl -t rooterium-cron` |
+| Access | SSH keys only: `linard` (maintainer, `sudo`), `claude` (fixed commands), `deploy` (the maintainer's key for new servers); docs/deployment.md "Overview"; firewall `ufw`: SSH, 80, 443 |
+| App | `/usr/local/lib/rooterium/` (from `server/app/`), Compose project `rooterium`: `db` (PostgreSQL 18), `web` (GHCR image, Gunicorn), `caddy` (HTTPS) |
+| Secrets | `/etc/rooterium/env` on the server only |
+| Backups | cron 02:00 `backup.sh` (dump in `/var/lib/rooterium/backups`, 14 days) + UpCloud backups daily at 02:15 (enabled by the maintainer, ADR 0008); restore test `rooterium restore-test` (database only, docs/deployment.md section 7) |
+| Jobs (`/etc/cron.d/rooterium`) | every minute a new image, 02:00 database dump, 03:00 `prune_newsletter_signups`, 05:30 all images; docs/deployment.md section 6 |
 | Updates | `unattended-upgrades`; automatic reboot at 04:30 when required (`/etc/apt/apt.conf.d/52rooterium-reboot`) |
-| Mail | Hostpoint mailbox `rooterium@linard.org` (maintainer's domain; SPF covers Hostpoint, no DMARC policy yet): `asmtp.mail.hostpoint.ch:587`, STARTTLS, PLAIN; sender and editor notifications = this address for now. Helpers on the server: `~/test-smtp-login.sh`, `~/set-mail-password.sh` |
+| Mail | Hostpoint mailbox `rooterium@linard.org` (maintainer's domain; SPF covers Hostpoint, no DMARC policy yet): `asmtp.mail.hostpoint.ch:587`, STARTTLS, PLAIN; sender and editor notifications = this address for now. New password: docs/deployment.md "New secrets" |
 | DNS | Hostpoint (`pocketapp.ch`): `A` record `rooterium` → `80.47.231.164`, no `AAAA` (the zone's wildcard no longer applies to it); final domain: #9 |
 
 Runbook: [`deployment.md`](deployment.md). Architecture:
@@ -387,7 +394,7 @@ Overview: `gh issue list`. At the time of writing:
    - two-factor authentication on the UpCloud account
      (`docs/NEW_PROJECT.md`, section 4);
    - a copy of the production `.env` in the password manager (ADR 0007):
-     `ssh deploy@80.47.231.164 'cat /srv/rooterium/.env'` in your own
+     `ssh linard@80.47.231.164 sudo cat /etc/rooterium/env` in your own
      terminal, never in a chat.
 2. **Editor (#14)**: write and publish About, Imprint and Privacy in the
    admin (Pages → home page → Add child page → "Text page (About, Imprint,
@@ -401,12 +408,12 @@ Overview: `gh issue list`. At the time of writing:
 3. Email works (#11 closed). The mailbox password stays as it is
    (maintainer's decision, 2026-11-20, although it was sent through the
    chat) – do not raise it again. If it is ever changed at Hostpoint, enter
-   it on the server right away with `~/set-mail-password.sh` (sending fails
+   it on the server right away (docs/deployment.md, "New secrets"; sending fails
    in between). Optional for deliverability: DKIM and a DMARC record (`v=DMARC1; p=none`) for the
    sender domain. Set `EDITOR_NOTIFICATION_EMAIL` to the editor's address
    when the editor wants the suggestion emails.
 4. Final domain (#9): `A` record, then `SITE_ADDRESS` / `ALLOWED_HOSTS` /
-   `CSRF_TRUSTED_ORIGINS` in `.env`, the test subdomain in
+   `CSRF_TRUSTED_ORIGINS` in the settings, the test subdomain in
    `REDIRECT_ADDRESSES` (permanent redirect), recreate `web` and `caddy`,
    replace the URL in CLAUDE.md, `/start` and the docs.
 5. Editor: check the seed place coordinates and descriptions (#15) before

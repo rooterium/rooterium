@@ -1,0 +1,13 @@
+# The jobs of the site (docs/deployment.md, section 6), as rooterium-run. Installed by
+# server/setup.sh as /etc/cron.d/rooterium. Times: the time zone of the server.
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+MAILTO=""
+# Database dump before the UpCloud backup, nightly 02:00
+0 2 * * * rooterium-run /usr/local/lib/rooterium/backup.sh 2>&1 | logger -t rooterium-backup
+# Delete newsletter sign-ups that were never confirmed (data protection), daily 03:00
+0 3 * * * rooterium-run /usr/local/lib/rooterium/manage.sh prune_newsletter_signups 2>&1 | logger -t rooterium-cron
+# Automatic deploy of new app images, every minute
+* * * * * rooterium-run /usr/local/lib/rooterium/auto-update.sh web 2>&1 | logger -t rooterium-update
+# All images incl. caddy and postgres, daily 05:30 (after a possible reboot)
+30 5 * * * rooterium-run /usr/local/lib/rooterium/auto-update.sh 2>&1 | logger -t rooterium-update

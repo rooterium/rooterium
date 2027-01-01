@@ -31,7 +31,7 @@ Report the result to the maintainer in English before starting new work.
   ("the editor") owns the idea and writes the content; the technical
   maintainer runs the platform. Full brief: `docs/PROJECT_BRIEF.md`.
 - Live on https://rooterium.pocketapp.ch (test phase, `noindex`; the final
-  domain is still open, issue #9). Server: UpCloud, `ssh deploy@80.47.231.164`.
+  domain is still open, issue #9). Server: UpCloud, `ssh rooterium`.
   DNS changes are done by the maintainer.
 - Content is maintained through the Wagtail admin (ADR 0009) – it must be
   understandable for non-technical users (clear English `verbose_name`s,
@@ -97,31 +97,18 @@ English everywhere (ADR 0012):
     is renamed in `.github/workflows/ci.yml`, update the ruleset as well.
   - Repository settings: **auto-merge is allowed** and **head branches are
     deleted automatically** after the merge.
-- **Merging – Claude merges its own PRs**, except in the cases below:
+- **Merging – Claude merges every PR itself** once CI is green:
   1. `gh pr merge <N> --squash --auto`. With green checks GitHub merges
      right away; otherwise the PR is queued and merges once the checks pass.
   2. Check the result with
      `gh pr view <N> --json state,mergedAt,autoMergeRequest`: `state` is
      `MERGED`, or `autoMergeRequest` is set (queued – wait with
      `gh pr checks <N> --watch`, then check again). Anything else means the
-     merge did not happen – report it, do not deploy.
-  3. Deploy (see below) and report the result.
-  - **Exceptions – the maintainer merges these PRs** (small dependency
-    updates excepted, see below). Open the PR, say in the
-    PR description and in the chat why it is an exception, and stop:
-    - the PR contains a **database migration** (any file in a `migrations/`
-      directory), or
-    - the PR changes the **server or the deployment**: `compose.prod.yaml`,
-      `Dockerfile`, `deploy/`, `scripts/`, `.github/workflows/`, new or
-      changed variables in `.env.example`, or anything that needs manual
-      steps on the server (`.env`, cron, packages).
-  - **Until the site goes productive, Claude merges these PRs too and may
-    change the server without review** (maintainer's decision, 2026-11-20):
-    the test phase on rooterium.pocketapp.ch has no real content or users.
-    Still say in the PR description that it would be an exception, record
-    server changes in `docs/STATUS.md`, and never put secrets in the chat or
-    the repo. Remove this paragraph when the maintainer declares the site
-    productive (final domain, real content).
+     merge did not happen – report it.
+  3. Check that it went live (see "Deploys are automatic") and report.
+  - Ask the maintainer once, early, only for what nobody has decided yet and what
+    is irreversible or a matter of trust: deleting data, costs, messages to third
+    parties, new rights, changes that weaken a control, check, alert or backup.
   - If the PR is already merged, say so and skip the merge command.
 - **Small dependency updates – merged without asking** (maintainer's
   decision, 2026-12-30). A Dependabot PR is a *small update* when all of
@@ -139,25 +126,22 @@ English everywhere (ADR 0012):
 
   A small update is merged (squash) without asking – by the maintainer's
   automatic update job or by Claude – and installed the normal way
-  (`scripts/deploy.sh`), only when the newest backup is less than 24 hours old and no
+  (automatically within a minute after CI has pushed the image, see
+  "Deploys are automatic" below), only when the newest backup is less than 24 hours old and no
   deploy or restore test is running. Afterwards the version (`/version`
   shows the merge commit), the content of the site and the log (no new
   errors) are checked. If a check fails, the previous version is started
-  again (`scripts/deploy.sh --rollback`: the images that ran before the
-  deploy), the same version is not tried again and no further update
+  again (`rooterium rollback`; automatic deploys stop until `rooterium update`, once the
+  cause is solved), the same version is not tried again and no further update
   is installed until the cause is solved. Dependabot PRs do not update
   `docs/STATUS.md`. Everything else – a new major version, red checks, any
-  other change – waits for the maintainer as before.
-- **Deploying** (after Claude's own merge, if the PR changes the app):
-  1. Wait until CI on `main` has pushed the image for the merge commit:
-     `gh run list --branch main --limit 1`, then `gh run watch <run-id>`.
-  2. `ssh deploy@80.47.231.164 'cd /srv/rooterium && scripts/deploy.sh'`
-  3. `curl -s https://rooterium.pocketapp.ch/version` must show the merge
-     commit; `curl -s -o /dev/null -w "%{http_code}\n"
-     https://rooterium.pocketapp.ch/` must be `200`.
-  - Docs- or CI-only changes need no deploy (the live commit then lags behind
-    `main`). If CI or the deploy fails, report it and stop – no retries that
-    change the server.
+  other change – is no small update and goes the normal way ("Merging"). An update
+  of an image in `server/app/compose.yaml` is live only after `pam deploy rooterium`.
+- **Deploys are automatic** (ADR 0021): within about a minute after CI has pushed
+  the image for a merge commit, the server starts it. After a merge, check
+  `https://rooterium.pocketapp.ch/version`; if it still shows the old commit after
+  5 minutes, look at `rooterium status` and the log
+  (`journalctl -t rooterium-update`) and run `rooterium update`.
 - **Do not pipe `gh` output** through `tail`, `head`, `grep` or similar, and
   do not hide its stderr: errors and hints from `gh` must stay visible.
 - **Small steps.** Commit after every working step (tests green, Ruff clean).
@@ -176,9 +160,31 @@ English everywhere (ADR 0012):
 - Open work is tracked as GitHub issues (labels `ops`, `content`, `bug`,
   `enhancement`); reference them in PRs (`Fixes #N`).
 
+## Code and machine (ADR 0021)
+
+- **Without approval:** the site. Merging to `main` deploys it; on the server
+  (`ssh rooterium`, user `claude`) the fixed commands `rooterium status`, `update`,
+  `rollback`, `restore-test` and `logs web|caddy|db`, and reading `journalctl`.
+- **With the maintainer's approval, each time:** the machine. Everything in
+  `server/` (Compose file, Caddyfile, scripts, jobs, SSH, accounts) comes to the
+  server only with `pam deploy rooterium --reason "..."` after the merge; packages,
+  settings and anything else as root with `pam run rooterium`. Never by hand.
+- A PR that changes `server/` is rehearsed first (`tools/rehearsal/`) and names the
+  way back. After the deploy, `tree` in `rooterium status` must be
+  `git rev-parse origin/main:server`.
+- Claude never uses the accounts `linard`, `deploy` and `rooterium-run` and never reads
+  `/etc/rooterium/env` or a dump, not even through an approved script. Giving `claude`
+  another command, a group, `sudo` or a container more rights is a new right: only
+  with the maintainer's yes.
+- If something goes wrong: first get the site back (`rooterium rollback`, or
+  `pam deploy rooterium <commit before>`), then look for the cause.
+- **This repository is public.** No weaknesses, no addresses of private networks, no
+  reports and nothing about other machines of the maintainer in files, commits, PRs
+  and issues.
+
 ## Secrets
 
-- Secrets only in `.env` (never committed). The repo contains only
+- Secrets only in `.env`, on the server in `/etc/rooterium/env` (never committed). The repo contains only
   `.env.example` with placeholders and comments.
 - Every new environment variable is documented in `.env.example` at the same time.
 - No passwords, tokens or personal data in code, tests, fixtures or docs.
@@ -235,5 +241,5 @@ uv run ruff format .
 - Map tiles for local development (once): `scripts/build-map-tiles.sh`.
 - Inside the container use `python manage.py`, not `uv run` (the venv is
   at `/opt/venv` and on `PATH`; `uv run` would try to sync dev dependencies).
-- `compose.yaml` is the development setup; `compose.prod.yaml` is production
+- `compose.yaml` is the development setup; `server/app/compose.yaml` is production
   (Caddy + GHCR image, see `docs/deployment.md`).

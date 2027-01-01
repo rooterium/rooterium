@@ -215,6 +215,8 @@ SERVER_EMAIL = DEFAULT_FROM_EMAIL
 # Receives the "Suggest an event / a project" notifications. Empty: no
 # email (the drafts still show up in the admin).
 EDITOR_NOTIFICATION_EMAIL = env("EDITOR_NOTIFICATION_EMAIL", default="")
+# Receive a mail when a deploy fails (server/app/deploy.sh).
+DEPLOY_ALERT_RECIPIENTS = env.list("DEPLOY_ALERT_RECIPIENTS", default=[])
 
 # --- Logging --------------------------------------------------------------
 
