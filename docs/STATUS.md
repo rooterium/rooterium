@@ -8,7 +8,7 @@ the linked docs; open work lives in GitHub issues.
 articles, categories, places, images, hall images, videos and audio, and
 how share previews work.
 
-_Last updated: 2027-01-01 (PR "Keep the code of the site and the machine apart")_
+_Last updated: 2027-01-01 (PR "Check more addresses and keep settings in files")_
 
 ## Live
 
