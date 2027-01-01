@@ -51,7 +51,8 @@ as_service() { (cd / && runuser -u "$service" -- env "$@"); }
 settings_for() {
     [ ! -s "$2" ] || return 0
     install -d -m 755 -o root -g root "$(dirname "$2")"
-    grep -vE '^[A-Z_]*IMAGE_TAG=' "$1" | install -m 640 -o root -g "$service" /dev/stdin "$2"
+    (umask 077; grep -vE '^[A-Z_]*IMAGE_TAG=' "$1" > "$work/settings")
+    install -m 640 -o root -g "$service" "$work/settings" "$2"
     changes+=("$2")
 }
 # rights_of <file>: settings are for root and the service account only.
@@ -70,6 +71,8 @@ for_root() {
 
 # A second application of the same server (more.sh) hooks in here: before anything
 # changes; with the locks held, before the site starts; to go back; after the site runs.
+# If more_start fails, the site and its jobs are still installed, and the setup ends with
+# an error before it takes any access away.
 more_check() { :; }
 more_move() { :; }
 more_back() { :; }
@@ -215,7 +218,8 @@ if [ "$restart" = yes ] || [ "$moving" = yes ] || [ "$running" -lt "$wanted" ]; 
     fi
     changes+=("containers checked with the new files")
 fi
-more_start
+late=""
+more_start || late="the second application does not run with its new files, see above; the site does"
 
 # --- The jobs and the fixed commands, once the site runs.
 put "$here/cron/$project" "/etc/cron.d/$project" 644
@@ -230,7 +234,9 @@ if [ "$moving" = yes ]; then
     touch "$kept/moved"
 fi
 
-# --- Last, with the site running: no way to root besides those access.sh names.
+[ -z "$late" ] || { printf 'changed: %s\n' "${changes[@]}"; stop "$late"; }
+
+# --- Last, with everything running: no way to root besides those access.sh names.
 access strip
 access audit
 put "$work/tree" "$lib/tree" 644

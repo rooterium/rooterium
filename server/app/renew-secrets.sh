@@ -13,6 +13,7 @@ export LC_ALL=C.UTF-8
 umask 077
 LIB=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 random_keys=()
+# shellcheck disable=SC2329 # called at the end
 more_secrets() { :; }
 # shellcheck source=SCRIPTDIR/../site.sh
 . "$LIB/site.sh"

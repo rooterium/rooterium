@@ -6,6 +6,7 @@ LIB=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # What site.sh may change.
 media_backup=no
 restore_skip=""
+# shellcheck disable=SC2329 # deploy.sh calls it
 check_more() { :; }
 # shellcheck source=SCRIPTDIR/../site.sh
 . "$LIB/site.sh"

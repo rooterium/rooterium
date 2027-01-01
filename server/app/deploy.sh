@@ -64,6 +64,7 @@ fetch() {
   shift 2
   case $address in
     :*) curl -fsS --max-time 10 "$@" "http://127.0.0.1$address$path" ;;
+    http://*) curl -fsS --max-time 10 "$@" --resolve "${address#http://}:80:127.0.0.1" "$address$path" ;;
     *) curl -fsS --max-time 10 "$@" --resolve "$address:443:127.0.0.1" "https://$address$path" ;;
   esac
 }
