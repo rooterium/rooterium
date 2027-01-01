@@ -8,7 +8,7 @@ the linked docs; open work lives in GitHub issues.
 articles, categories, places, images, hall images, videos and audio, and
 how share previews work.
 
-_Last updated: 2027-01-01 (PR "Check more addresses and keep settings in files")_
+_Last updated: 2027-01-01 (PR "Record the move of the server")_
 
 ## Live
 
@@ -18,6 +18,7 @@ _Last updated: 2027-01-01 (PR "Check more addresses and keep settings in files")
   `pam deploy rooterium`, approved by the maintainer. There is no checkout on the
   server any more. Older entries below that name
   `scripts/…`, `/srv/rooterium` or `deploy@` describe the setup before.
+  Moved on 2027-01-01 at 18:25 (site away for about 7 s).
 
 - **Deploys roll back by themselves** since 2026-12-30: `scripts/deploy.sh`
   checks the site after the deploy and starts the previous images again if
