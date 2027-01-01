@@ -67,10 +67,15 @@ Browser ──HTTPS──▶ caddy ──▶ web (Gunicorn + Django, WhiteNoise 
    tests, image build (no push).
 2. Merge to `main` → CI pushes `ghcr.io/rooterium/rooterium:latest` and
    `:sha-<commit>`.
-3. `scripts/deploy.sh` on the server pulls the image, runs migrations and
-   restarts the containers.
+3. Within a minute the server pulls the image itself, runs migrations, starts
+   the containers that changed and checks the site; if that fails, the version
+   before comes back.
+
+What runs the site (Compose file, Caddyfile, scripts, jobs, accounts) is in
+`server/` and is installed only with `pam deploy rooterium`, approved by the
+maintainer (ADR 0021, [`deployment.md`](deployment.md)).
 
 ## Backups
 
-Nightly `pg_dump` (`scripts/backup-db.sh`) followed by the UpCloud disk
+Nightly `pg_dump` (`server/app/backup.sh`) followed by the UpCloud disk
 backup (ADR 0008).

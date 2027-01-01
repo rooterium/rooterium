@@ -79,6 +79,40 @@ jobs:
       - name: Tests
         run: uv run python manage.py test
 
+  # What runs the site (server/): the scripts, the rules for sudo, the Compose file,
+  # and the Caddyfile with the Caddy version of the Compose file. Made-up values.
+  server:
+    name: Server files
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Scripts
+        run: >-
+          shellcheck -x server/setup.sh server/site.sh server/access/access.sh
+          server/app/*.sh server/app/command tools/rehearsal/*.sh
+
+      - name: Rules for sudo
+        run: for file in server/sudo/*; do sudo visudo -cf "$file"; done
+
+      - name: Compose file
+        run: |
+          sed "s#/etc/rooterium/env#$PWD/.env.example#" server/app/compose.yaml |
+            docker compose --env-file .env.example -f - config -q
+
+      - name: Caddyfile
+        run: |
+          image=$(sed -n 's/^    image: \(caddy:.*\)$/\1/p' server/app/compose.yaml)
+          echo "Caddy image: $image"
+          test -n "$image"
+          . server/site.sh
+          docker run --rm "${caddy_test[@]/#/--env=}" \
+            -v "$PWD/server/app/Caddyfile:/etc/caddy/Caddyfile:ro" \
+            "$image" caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+
   image:
     name: Build image (linux/amd64)
     needs: test

@@ -1,0 +1,9 @@
+# The fixed commands of claude on this server, one by one: these arguments and no
+# others, as rooterium-run, never as root. Installed as /etc/sudoers.d/rooterium.
+claude ALL=(rooterium-run) NOPASSWD: /usr/local/bin/rooterium status
+claude ALL=(rooterium-run) NOPASSWD: /usr/local/bin/rooterium update
+claude ALL=(rooterium-run) NOPASSWD: /usr/local/bin/rooterium rollback
+claude ALL=(rooterium-run) NOPASSWD: /usr/local/bin/rooterium restore-test
+claude ALL=(rooterium-run) NOPASSWD: /usr/local/bin/rooterium logs web
+claude ALL=(rooterium-run) NOPASSWD: /usr/local/bin/rooterium logs caddy
+claude ALL=(rooterium-run) NOPASSWD: /usr/local/bin/rooterium logs db

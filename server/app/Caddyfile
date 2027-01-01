@@ -1,18 +1,14 @@
-# Caddy configuration for production (ADR 0005). Values come from .env via
-# compose.prod.yaml. Caddy obtains and renews the TLS certificate itself and
+# Caddy configuration for production (ADR 0005). Installed by server/setup.sh;
+# values come from /etc/rooterium/env via compose.yaml. Caddy obtains and renews the TLS certificate itself and
 # redirects HTTP to HTTPS. No ACME account email: Let's Encrypt no longer
 # sends expiry notices, and Caddy renews automatically.
 
 {$SITE_ADDRESS} {
-	# Server-specific snippets, e.g. Basic Auth during a test phase
-	# (see deploy/caddy.d/README.md). No matching file is fine.
-	import /etc/caddy/caddy.d/*.caddy
-
 	encode zstd gzip
 
 	header {
 		# "noindex, nofollow" by default (test phase); set ROBOTS_TAG=all in
-		# .env when the site goes live.
+		# the settings when the site goes live.
 		X-Robots-Tag "{$ROBOTS_TAG}"
 		# Browsers use HTTPS only for the next year (not for subdomains,
 		# so mail and other services on subdomains are unaffected).
@@ -42,7 +38,7 @@
 
 # Other host names (e.g. www.example.ch) redirect permanently to the main
 # address, keeping the path. Caddy gets certificates for them too.
-# Without REDIRECT_ADDRESSES, compose.prod.yaml sets a harmless placeholder.
+# Without REDIRECT_ADDRESSES, compose.yaml sets a harmless placeholder.
 {$REDIRECT_ADDRESSES} {
 	redir https://{$SITE_ADDRESS}{uri} permanent
 }

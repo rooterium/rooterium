@@ -30,3 +30,4 @@ deviations and additions.
 | 0018 | [Six sections and category pages](0018-six-sections-and-categories.md) | accepted |
 | 0019 | [Temple imagery: AI assets, originals and video delivery](0019-temple-assets-and-video.md) | accepted |
 | 0020 | [Self-hosted audio in articles](0020-audio-in-articles.md)             | accepted |
+| 0021 | [Code and machine apart](0021-code-and-machine-apart.md)              | accepted |
